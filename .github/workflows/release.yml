@@ -1,0 +1,86 @@
+name: Pacotes Windows e Linux
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgl1-mesa-dev libx11-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev
+
+      - name: Compilar Linux
+        if: runner.os == 'Linux'
+        run: |
+          cd build
+          chmod +x premake5
+          ./premake5 gmake
+          cd ..
+          make config=release_x64 -j2
+
+      - name: Testes de regressao Linux
+        if: runner.os == 'Linux'
+        run: bash tests/run.sh
+
+      - uses: microsoft/setup-msbuild@v3
+        if: runner.os == 'Windows'
+
+      - name: Compilar Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Push-Location build
+          ./premake5.exe vs2022
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no Premake' }
+          Pop-Location
+          $solution = (Get-ChildItem -Filter *.sln | Select-Object -First 1).FullName
+          msbuild $solution /m /p:Configuration=Release /p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilacao Windows' }
+
+      - name: Empacotar executavel e recursos
+        run: python scripts/package-release.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-${{ runner.os }}-x64
+          path: entrega/rogue-like-*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Release em rascunho
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pacote-*-x64
+          merge-multiple: true
+          path: pacotes
+      - name: Criar rascunho com os dois pacotes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" pacotes/* --verify-tag --draft --title "$RELEASE_TAG" --generate-notes

@@ -158,6 +158,9 @@ workspace (workspaceName)
     filter { "platforms:ARM64" }
         architecture "ARM64"
 
+    filter {"system:windows", "action:vs*"}
+        staticruntime "On"
+
     filter {}
 
     targetdir "bin/%{cfg.buildcfg}/"
@@ -170,6 +173,7 @@ if (downloadRaylib) then
 
     project (workspaceName)
         kind "ConsoleApp"
+        targetname "rogue-like"
         location "../"
         targetdir "../bin/%{cfg.buildcfg}"
 

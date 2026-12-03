@@ -24,7 +24,10 @@ make && ./bin/Debug/rogue-like
 
 O Premake baixa a Raylib quando `build/external/raylib-master` não existe, exigindo internet nessa primeira configuração. O pacote de entrega inclui os fontes dessa dependência para compilação sem esse download. O projeto usa a versão de Raylib fornecida pelo template; os sprites acompanham `resources/`, e o jogo não depende de downloads de imagens ou áudio durante a execução. Ao adicionar arquivos C++, gere novamente os arquivos com Premake.
 
+Para gerar pacotes Windows e Linux pelo GitHub Actions e publicar uma release, siga [o guia de releases](docs/RELEASE.md). A configuracao permite baixar builds de teste antes da publicacao.
+
 ## Controles
+
 
 | Entrada | Ação |
 |---|---|
