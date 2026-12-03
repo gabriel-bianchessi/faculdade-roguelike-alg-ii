@@ -1,6 +1,8 @@
 # Gerar versoes Windows e Linux
 
-O workflow `.github/workflows/release.yml` compila Release x64 em Ubuntu 22.04 e Windows Server 2022. O executavel Windows usa MSVC com runtime estatico; o jogador nao precisa instalar o compilador. Ambos exigem ambiente grafico com OpenGL 3.3. O Linux ainda usa bibliotecas do sistema, portanto o pacote nao garante compatibilidade com toda distribuicao.
+O workflow `.github/workflows/release.yml` compila Release x64 em Ubuntu 24.04 e Windows Server 2022. O executavel Windows usa MSVC com runtime estatico; o jogador nao precisa instalar o compilador. Ambos exigem ambiente grafico com OpenGL 3.3. O Linux ainda usa bibliotecas do sistema, portanto o pacote nao garante compatibilidade com toda distribuicao, especialmente sistemas anteriores ao Ubuntu 24.04.
+
+O Premake Linux incluido no repositorio exige glibc 2.38 ou superior. O runner Ubuntu 24.04 fornece glibc 2.39; o Ubuntu 22.04 nao atende a esse requisito. Se uma execucao antiga apresentar `GLIBC_2.38 not found`, envie a configuracao corrigida e inicie uma nova execucao por **Run workflow** na branch atualizada. Reexecutar o job antigo utiliza a configuracao do commit antigo.
 
 ## Primeiro teste, sem publicar
 
