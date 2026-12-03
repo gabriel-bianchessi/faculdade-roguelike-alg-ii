@@ -42,12 +42,21 @@ struct Spikes
     float damageCooldown = 0;
     bool disabled = false;
     SpikeState state = SpikeState::Resting;
+    int getSpriteRow() const { return disabled ? 0 : static_cast<int>(state); }
+    int getSpriteFrame() const
+    {
+        if (disabled) return 0;
+        if (state == SpikeState::Warning)
+            return std::clamp(static_cast<int>(timer/Config::trapWarningDuration*4),0,3);
+        return static_cast<int>(timer/(state == SpikeState::Active ? 0.1f : 0.25f))%4;
+    }
 };
 struct Lever
 {
     Vector2 position;
     int group = 0;
     bool activated = false;
+    int getSpriteRow() const { return activated ? 1 : 0; }
 };
 enum class NpcType { None, Watchman, Healer };
 struct Npc
@@ -81,7 +90,7 @@ public:
     Camera2D getCamera(int screenWidth, int screenHeight, Vector2 focus) const;
     void draw() const;
     void drawExploration() const;
-    void drawInteractions(Vector2 playerPosition, Texture2D npcTexture = {}, bool watchmanRecruited = false) const;
+    void drawInteractions(Vector2 playerPosition, Texture2D npcTexture = {}, bool watchmanRecruited = false, Texture2D spikeTexture = {}, Texture2D leverTexture = {}, float animationTime = 0) const;
     void addBox(Rectangle area);
     void setObstacles(const std::vector<Rectangle>& obstacles);
     void damageBox(std::size_t index, float damage, unsigned int swing = 0);

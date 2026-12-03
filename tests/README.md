@@ -72,3 +72,5 @@ A partida completa também recruta o vigia e visita o tesouro. Esse controlador 
 `audio.cpp` decodifica os 16 Ogg e verifica duração, amostras finitas e presença de sinal; cobre limites de volume, mudo sem repetição, preservação no reinício e controles de áudio antes das decisões autônomas, sem abrir dispositivo. A conferência com janela/dispositivo também verificou reprodução real, ações bloqueadas sem efeito, pausa/mudo e liberação de todos os buffers.
 
 `door-waves.cpp` mantém o jogador em cada porta de retorno, avanço, ramificação, atalho, segredo e chefe; verifica bloqueio nos dois intervalos, na última onda viva e liberação somente após a última morte, preservando a exigência da chave e ignorando animações de morte.
+
+`interactive-visuals.cpp` verifica três atlas e 24 recortes, transparência/margens, quadros dos estados dos espinhos, dano somente na ativação, alavanca mudando de linha ao desativar, interação por E, coleta única da chave, pausa e reinício.

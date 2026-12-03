@@ -134,3 +134,12 @@ Reproduzida a falha com o jogador sobre uma porta após eliminar o grupo inicial
 `door-waves.cpp` cobre todas as conexões das salas 2, 3, 4, 7 e 10, incluindo retorno, avanço, ramificações, atalho, segredo e portão do chefe. Mantém o jogador sobre a porta nos intervalos e durante a última onda; só permite atravessar após a última morte. Mortos/animações não prolongam o bloqueio e a chave continua obrigatória. Testes de exploração e mecanismos isolam a persistência com o combate concluído, e o teste de sala inativa não tenta mais sair fisicamente durante ondas pendentes.
 
 Nesta correção, `bash tests/run.sh`, `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize` e `git diff --check` passaram. O agente de produção continua vencendo nas três dificuldades com todas as ondas obrigatórias antes de sair.
+
+
+## Chave, espinhos e alavanca com sprites
+
+As três folhas fornecidas foram recortadas em 24 quadros e três atlas, alinhando as células e limpando a transparência. A chave usa quatro quadros de brilho na sala 9 e a mesma arte no inventário; coleta única, chave de acesso e reinício continuam nas rotinas existentes. Espinhos usam as linhas recolhida/aviso/ativa de acordo com o temporizador real, repetindo a textura sem sair da área de dano. Acionar a alavanca em E muda sua posição e luz de laranja para verde e mantém os espinhos recolhidos/escurecidos.
+
+`interactive-visuals.cpp` verifica dimensões dos atlas/quadros, margens e alfa, progressão dos quadros de aviso/ativação, dano somente no estado ativo, alavanca e comando E desativando o grupo, coleta única, pausa e reinício. Chave antes/depois da coleta, inventário, quatro estados dos espinhos e as duas posições da alavanca foram conferidos em janela maximizada e mínima. As três texturas são descarregadas no encerramento. As folhas originais, recortes, extrator e documentação acompanham o pacote.
+
+Nesta integração, `bash tests/run.sh`, `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize` e `git diff --check` passaram.

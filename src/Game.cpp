@@ -42,6 +42,9 @@ void Game::initialize()
         return Texture2D{};
     };
     knightTexture = loadSprite("resources/player/knight.png");
+    keyTexture = loadSprite("resources/interactives/key/atlas.png");
+    spikeTexture = loadSprite("resources/interactives/spikes/atlas.png");
+    leverTexture = loadSprite("resources/interactives/lever/atlas.png");
     enemyTextures[0] = loadSprite("resources/enemies/chaser/atlas.png");
     enemyTextures[1] = loadSprite("resources/enemies/shooter/atlas.png");
     enemyTextures[2] = loadSprite("resources/enemies/patrol/atlas.png");
@@ -373,10 +376,10 @@ void Game::drawWorld() const
                      static_cast<int>(GetScreenHeight() - (Config::hudHeight + Config::footerHeight)*scale));
     BeginMode2D(camera);
     dungeon.currentRoom().draw();
-    dungeon.drawDetails();
+    dungeon.drawDetails(keyTexture,elapsedTime);
     const NpcType npcType = dungeon.currentRoom().getNpc().type;
     dungeon.currentRoom().drawInteractions(player.getPosition(),
-        npcType == NpcType::None ? Texture2D{} : npcTextures[npcType == NpcType::Healer ? 1 : 0],companion.isActive());
+        npcType == NpcType::None ? Texture2D{} : npcTextures[npcType == NpcType::Healer ? 1 : 0],companion.isActive(),spikeTexture,leverTexture,elapsedTime);
     drawItems(dungeon.currentRoom(), player, combat);
     dungeon.currentRoom().drawWaveWarning();
     dungeon.currentRoom().drawItemDestruction();
@@ -600,6 +603,11 @@ void Game::shutdown()
 {
     Audio::shutdown();
     Scenery::unload();
+    for (Texture2D* texture : {&keyTexture,&spikeTexture,&leverTexture})
+    {
+        if (IsTextureValid(*texture)) UnloadTexture(*texture);
+        *texture = {};
+    }
     if (IsTextureValid(knightTexture)) UnloadTexture(knightTexture);
     knightTexture = {};
     if (IsTextureValid(hostileShotTexture)) UnloadTexture(hostileShotTexture);
@@ -750,9 +758,15 @@ void Game::drawInventory() const
             }
             else if (kind == 8)
             {
-                DrawCircleLines(center.x-5,center.y,6,color);
-                DrawLineEx({center.x+1,center.y},{center.x+15,center.y},3,color);
-                DrawLineEx({center.x+12,center.y},{center.x+12,center.y+6},3,color);
+                if (IsTextureValid(keyTexture))
+                    DrawTexturePro(keyTexture,{0,0,keyTexture.width/4.0f,static_cast<float>(keyTexture.height)},
+                        {center.x-20,center.y-20,40,40},{},0,found ? WHITE : Color{90,95,105,255});
+                else
+                {
+                    DrawCircleLines(center.x-5,center.y,6,color);
+                    DrawLineEx({center.x+1,center.y},{center.x+15,center.y},3,color);
+                    DrawLineEx({center.x+12,center.y},{center.x+12,center.y+6},3,color);
+                }
             }
             else if (kind == 1) DrawPoly(center,5,13,180,color);
             else

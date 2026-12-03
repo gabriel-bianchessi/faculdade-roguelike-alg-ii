@@ -15,7 +15,7 @@ public:
     Room* findRoom(int id);
     const Room* findRoom(int id) const;
     bool update(float deltaTime, Player& player);
-    void drawDetails() const;
+    void drawDetails(Texture2D keyTexture = {}, float animationTime = 0) const;
     bool hasKey() const { return keyCollected; }
     int getDiscoveredCount() const { return discoveredCount; }
     void finishDialogue(Player& player);

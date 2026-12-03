@@ -73,6 +73,9 @@ private:
     float autoMenuRemaining = 0;
     Camera2D camera = {};
     Texture2D knightTexture = {};
+    Texture2D keyTexture = {};
+    Texture2D spikeTexture = {};
+    Texture2D leverTexture = {};
     std::array<Texture2D,4> enemyTextures = {};
     Texture2D hostileShotTexture = {};
     std::array<Texture2D,2> npcTextures = {};

@@ -150,7 +150,7 @@ bool Dungeon::nearLockedDoor(Vector2 position) const
     return false;
 }
 
-void Dungeon::drawDetails() const
+void Dungeon::drawDetails(Texture2D keyTexture, float animationTime) const
 {
     for (const Connection& connection : currentRoom().getConnections())
     {
@@ -187,9 +187,19 @@ void Dungeon::drawDetails() const
     if (currentRoom().hasKey())
     {
         const Vector2 position = currentRoom().getKeyPosition();
-        DrawCircleLines(static_cast<int>(position.x), static_cast<int>(position.y), 10, GOLD);
-        DrawLineEx({position.x + 8, position.y}, {position.x + 23, position.y}, 4, GOLD);
-        DrawLineEx({position.x + 20, position.y}, {position.x + 20, position.y + 8}, 4, GOLD);
+        if (IsTextureValid(keyTexture))
+        {
+            const int frame=static_cast<int>(animationTime/0.16f)%4;
+            const float size=keyTexture.width/4.0f;
+            DrawTexturePro(keyTexture,{frame*size,0,size,static_cast<float>(keyTexture.height)},
+                {position.x-20,position.y-20,40,40},{},0,WHITE);
+        }
+        else
+        {
+            DrawCircleLines(static_cast<int>(position.x), static_cast<int>(position.y), 10, GOLD);
+            DrawLineEx({position.x + 8, position.y}, {position.x + 23, position.y}, 4, GOLD);
+            DrawLineEx({position.x + 20, position.y}, {position.x + 20, position.y + 8}, 4, GOLD);
+        }
     }
 }
 

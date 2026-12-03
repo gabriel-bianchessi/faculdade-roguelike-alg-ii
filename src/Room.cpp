@@ -270,7 +270,7 @@ void Npc::update(float deltaTime, bool talking, int line)
     animationRow = row;
 }
 
-void Room::drawInteractions(Vector2 playerPosition, Texture2D npcTexture, bool watchmanRecruited) const
+void Room::drawInteractions(Vector2 playerPosition, Texture2D npcTexture, bool watchmanRecruited, Texture2D spikeTexture, Texture2D leverTexture, float animationTime) const
 {
     for (const Box& box : boxes)
     {
@@ -287,13 +287,37 @@ void Room::drawInteractions(Vector2 playerPosition, Texture2D npcTexture, bool w
             trap.state == SpikeState::Warning ? GOLD : GRAY;
         DrawRectangleRec(trap.bounds, Fade(color, 0.2f));
         DrawRectangleLinesEx(trap.bounds, 2, color);
-        for (float x = trap.bounds.x + 10; x < trap.bounds.x + trap.bounds.width; x += 24)
-            DrawTriangle({x, trap.bounds.y + 22}, {x + 8, trap.bounds.y + 6}, {x - 8, trap.bounds.y + 6}, color);
+        if (IsTextureValid(spikeTexture))
+        {
+            const float frameWidth=spikeTexture.width/4.0f, frameHeight=spikeTexture.height/3.0f;
+            const float tileSize=trap.bounds.height;
+            for (float x=0; x<trap.bounds.width; x+=tileSize)
+            {
+                const float width=std::min(tileSize,trap.bounds.width-x);
+                DrawTexturePro(spikeTexture,{trap.getSpriteFrame()*frameWidth,trap.getSpriteRow()*frameHeight,
+                    frameWidth*width/tileSize,frameHeight},{trap.bounds.x+x,trap.bounds.y,width,tileSize},
+                    {},0,trap.disabled ? Color{100,110,115,255} : WHITE);
+            }
+            DrawRectangleLinesEx(trap.bounds,2,color);
+        }
+        else
+            for (float x = trap.bounds.x + 10; x < trap.bounds.x + trap.bounds.width; x += 24)
+                DrawTriangle({x, trap.bounds.y + 22}, {x + 8, trap.bounds.y + 6}, {x - 8, trap.bounds.y + 6}, color);
     }
     for (const Lever& lever : levers)
     {
-        DrawCircleV(lever.position, 10, lever.activated ? Config::accent : GOLD);
-        DrawLineEx(lever.position, {lever.position.x + (lever.activated ? 12 : -12), lever.position.y-20}, 4, WHITE);
+        if (IsTextureValid(leverTexture))
+        {
+            const float size=leverTexture.width/4.0f;
+            const int frame=static_cast<int>(animationTime/0.18f)%4;
+            DrawTexturePro(leverTexture,{frame*size,lever.getSpriteRow()*size,size,size},
+                {lever.position.x-22,lever.position.y-32,44,44},{},0,WHITE);
+        }
+        else
+        {
+            DrawCircleV(lever.position, 10, lever.activated ? Config::accent : GOLD);
+            DrawLineEx(lever.position, {lever.position.x + (lever.activated ? 12 : -12), lever.position.y-20}, 4, WHITE);
+        }
         if (Vector2Distance(playerPosition, lever.position) <= Config::interactionRadius)
             DrawText(lever.activated ? "Desativada" : "E: desativar espinhos", lever.position.x-50, lever.position.y-44, 14, GOLD);
     }

@@ -169,3 +169,7 @@ A checklist desta etapa é `TODO-parte-2.md`; a matriz do enunciado está em `do
 - `Audio` gerencia carregamento único, volumes individuais, reprodução sem sobrepor o mesmo efeito e descarregamento. Chamadas nos pontos de sucesso das ações: armas, recarga, dash, dano, impacto, coleta, cura, portas, mecanismos, subida de nível e transições de interface/resultado. Mudo/volume são processados antes das entradas do agente.
 - Volume base 60%; M alterna mudo e -/+ ajustam de 10% em 10%, preservando configuração nos reinícios. Sem persistência das preferências entre execuções. Pausa interrompe efeitos em andamento; não há trilha contínua.
 - Sem dispositivo ou sem arquivo, a lógica permanece funcional. Testes normais não abrem o dispositivo; os recursos são decodificados e verificados sem janela. Conferência separada com dispositivo real verifica os gatilhos, ações recusadas, mudo e liberação dos sons.
+
+## Sprites de chave, espinhos e alavanca
+
+Chave com quatro quadros de brilho ligados ao tempo ativo e sprite no inventário. Espinhos com três linhas de quatro quadros, ligados ao temporizador e estado da armadilha, ladrilhados dentro da área de dano. Alavanca com duas linhas de quatro quadros: armada laranja e desativada verde. A interação em E recolhe os espinhos e preserva a alteração nas revisitas. Texturas carregadas por Game e liberadas no encerramento; detalhes e extrator em `resources/interactives/README.md`.

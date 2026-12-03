@@ -14,6 +14,8 @@ tar --transform='s,^,rogue-like/,' --exclude='*.o' --exclude='*.a' \
     'Spritesheet do Cavaleiro Sombrio Corrompido.png' 'Spritesheet de Projéteis Mágicos Roxos.png' \
     'Guarda medieval em animação pixel art.png' 'Spritesheet do Curandeiro Medieval.png' \
     'Câmara de Pedra com Quatro Portais.png' \
+    'chave_medieval_spritesheet_768x192.png' 'Armadilha de espinhos em pixel art.png' \
+    'Spritesheet de Alavanca Medieval.png' \
     'T3 - Roguelike - 2026.pdf' 'T3 - Roguelike - 2026-part2.pdf' build/premake5 build/premake5.lua build/ecc \
     build/external/raylib-master/src build/external/raylib-master/LICENSE
 printf 'Pacote criado: %s\n' "$output"

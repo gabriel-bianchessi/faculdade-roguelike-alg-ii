@@ -59,3 +59,10 @@ O modo Computador/NPC foi acrescentado na etapa 9. O áudio da etapa 8 também f
 
 - [x] Unificar bloqueio da transição, cor das portas e HUD para inimigos vivos ou ondas pendentes.
 - [x] Verificar bloqueio entre ondas, última onda viva, liberação final e exigência da chave.
+
+## 11. Texturas de itens e mecanismos
+
+- [x] Recortar e integrar a chave animada no chão e no inventário.
+- [x] Ligar a textura dos espinhos aos estados de descanso, aviso, dano e desativação.
+- [x] Integrar alavanca laranja/verde com interação em E e desativação persistente dos espinhos.
+- [x] Verificar os 24 quadros, coleta, dano, pausa, reinício e apresentação em janela.
