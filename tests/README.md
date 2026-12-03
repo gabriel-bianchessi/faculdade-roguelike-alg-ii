@@ -13,7 +13,7 @@ O script compila o jogo, compila os testes com C++20 e `-Wall -Wextra -Wshadow` 
 | movement.cpp | Movimento cardinal/diagonal em 15, 30, 60, 144 e 240 FPS; cantos, colisão varrida, deslizamento, mira e câmera em quatro resoluções |
 | combat.cpp | Dano único por golpe, área, cadência, tiros, paredes, invulnerabilidade, dash e perseguidor |
 | combat-flow.cpp | Seleção por teclado preservada ao passar o mouse, seleção/confirmação por clique em todos os menus, pausa, temporizadores congelados, morte, reinício, tiros ao trocar de sala, movimento contínuo após o atalho 8–4 e interação única por quadro |
-| exploration.cpp | Todas as conexões, chegadas livres, acessibilidade, fog, persistência, chave, porta trancada e bloqueio por inimigos vivos (retorno, ramificação, atalho e chefe) |
+| exploration.cpp | Todas as conexões, chegadas livres, acessibilidade, fog, persistência, chave, porta trancada e bloqueio por inimigos vivos e ondas pendentes (retorno, ramificação, atalho e chefe) |
 | items.cpp | Cura efetiva, vida cheia, escudo, renovação/expiração, contagem, troca e dano fracionário das armas |
 | enemy-animation.cpp | Três atlas e 90 PNGs, caminhada direcional, ataque móvel/cadência, dano, morte sem XP duplicado, portas, pausa, sala inativa e reinício |
 | player-animation.cpp | Atlas e 30 PNGs, caminhada nas quatro direções, repouso, espada, dano, pausa, morte e reinício |
@@ -63,4 +63,12 @@ Testes da parte 2:
 | companion.cpp | Recrutamento, BFS em volta de obstáculo, destino em célula bloqueada, colisão, mortes/chefe, XP único, pausa, transição e reset |
 | bonus-room.cpp | Segredo por proximidade, ligação única, bloqueio em combate, recompensa/XP, persistência e identificação de fases |
 
-A partida completa também recruta o vigia e visita o tesouro. Esse controlador existe apenas nos testes e não implementa o modo Computador/NPC solicitado separadamente pelo enunciado.
+A partida completa também recruta o vigia e visita o tesouro. Esse controlador permanece independente como regressão. `autoplay.cpp` verifica o controlador de produção que agora está disponível no menu.
+
+
+`autoplay.cpp` inicia o modo pelo menu e verifica pausa/controle humano. Em seguida roda o agente de produção, sem fornecer ações externas, em três partidas completas: Normal/42, Fácil/7 e Difícil/123. Exige vitória, 13 descobertas, chave, aliado, segredo, evolução, resultado aguardando confirmação e reinício limpo. Usa apenas semeadura inicial para reproduzir o mundo; vida, posição, dano e recursos não são alterados durante as partidas.
+
+
+`audio.cpp` decodifica os 16 Ogg e verifica duração, amostras finitas e presença de sinal; cobre limites de volume, mudo sem repetição, preservação no reinício e controles de áudio antes das decisões autônomas, sem abrir dispositivo. A conferência com janela/dispositivo também verificou reprodução real, ações bloqueadas sem efeito, pausa/mudo e liberação de todos os buffers.
+
+`door-waves.cpp` mantém o jogador em cada porta de retorno, avanço, ramificação, atalho, segredo e chefe; verifica bloqueio nos dois intervalos, na última onda viva e liberação somente após a última morte, preservando a exigência da chave e ignorando animações de morte.

@@ -1,4 +1,5 @@
 #include "Dungeon.h"
+#include "Audio.h"
 
 #include "Player.h"
 #include "Scenery.h"
@@ -66,6 +67,12 @@ Room* Dungeon::findRoom(int id)
     return found == rooms.end() ? nullptr : &*found;
 }
 
+const Room* Dungeon::findRoom(int id) const
+{
+    const auto found = std::find_if(rooms.begin(),rooms.end(),[id](const Room& room) { return room.getId() == id; });
+    return found == rooms.end() ? nullptr : &*found;
+}
+
 void Dungeon::connect(int from, int to, bool vertical, bool locked)
 {
     Room& source = *findRoom(from);
@@ -113,13 +120,14 @@ bool Dungeon::update(float deltaTime, Player& player)
     {
         if (!CheckCollisionRecs(playerBounds, connection.door)) continue;
         touchingDoor = true;
-        if (!doorArmed || transitionRemaining > 0 || room.hasLivingEnemies() ||
+        if (!doorArmed || transitionRemaining > 0 || room.areDoorsBlocked() ||
             (connection.locked && !keyCollected)) continue;
         Room* destination = findRoom(connection.to);
         // As conexoes sao criadas apenas entre salas existentes e chegadas livres.
         room.getEnemyShots().clear();
         currentIndex = static_cast<std::size_t>(destination - rooms.data());
         player.enterRoom(connection.arrival);
+        Audio::play(SoundEffect::Door);
         discoveredCount += destination->discover();
         destination->reveal(player.getPosition(),player.getDirection());
         transitionRemaining = Config::transitionCooldown;
@@ -146,7 +154,7 @@ void Dungeon::drawDetails() const
 {
     for (const Connection& connection : currentRoom().getConnections())
     {
-        const bool combatBlocked = currentRoom().hasLivingEnemies();
+        const bool combatBlocked = currentRoom().areDoorsBlocked();
         const Color color = combatBlocked || (connection.locked && !keyCollected) ? RED : Config::accent;
         const Rectangle door = connection.door;
         const Rectangle bounds = currentRoom().getBounds();
@@ -290,6 +298,7 @@ bool Dungeon::interactSecret(Vector2 position)
     if (currentRoom().getId() != 10 || secretOpen ||
         Vector2Distance(position,getSecretPosition()) > Config::interactionRadius) return false;
     secretOpen = true;
+    Audio::play(SoundEffect::Interact);
     Room& source = *findRoom(10);
     Room& bonus = *findRoom(13);
     const Vector2 crack = getSecretPosition();

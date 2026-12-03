@@ -55,3 +55,10 @@ Faça cada exercício numa cópia ou branch de treino. Compile, explique o efeit
 | Adicionar um kit opcional | `Dungeon`/`populate` | Posição livre, coleta efetiva e persistência após retornar |
 
 Depois, rode `bash tests/run.sh` com os valores originais. O ensaio e a execução individual destes exercícios pelos integrantes continuam como tarefas humanas na TODO.
+
+
+## Demonstrar e explicar o modo autônomo
+
+No menu, selecionar **Computador joga sozinho**, escolher a dificuldade e acompanhar o HUD. Esc pausa e oferece **Assumir controle** sem perder a partida. Vitória e derrota aguardam confirmação humana.
+
+Explicar `AutoPlayer.h/.cpp`: `AutoCommand` contém entradas, referências constantes impedem alterar o mundo por esse controlador, a rota utiliza o mapa fixo, BFS encontra próximas portas/caminhos e a heurística de evasão compara 32 movimentos. `Game::updateAutonomousInput` converte as decisões em entradas normais e controla o intervalo de leitura dos diálogos/atributos. Combate e movimento permanecem nas classes já existentes. O teste `autoplay.cpp` comprova três vitórias com as regras de cada dificuldade, sem garantir todos os sorteios.

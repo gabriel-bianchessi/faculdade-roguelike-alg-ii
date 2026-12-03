@@ -36,12 +36,7 @@ public:
     float getBonusRemaining() const { return bonusRemaining; }
     float getDamageMultiplier() const { return (1 + attributes.strength * Config::strengthBonus) *
         (bonusRemaining > 0 ? 1 + bonusPercent : 1); }
-    void recordCollection(int kind = -1)
-    {
-        ++itemsCollected;
-        collectionFlash = 0.25f;
-        if (kind >= 0 && kind < static_cast<int>(collectedKinds.size())) collectedKinds[kind] = true;
-    }
+    void recordCollection(int kind = -1);
     bool hasCollected(int kind) const { return collectedKinds.at(kind); }
     int getItemsCollected() const { return itemsCollected; }
     void gainExperience(int amount);

@@ -26,6 +26,8 @@ int main()
     dungeon.update(.01f,player);
     assert(dungeon.currentRoom().getId()==10); // Combate ainda bloqueia o portal secreto.
     source.getEnemies().clear();
+    assert(!dungeon.update(.01f,player)); // Reforcos pendentes tambem bloqueiam.
+    source.configureWaves({}, {}); // Isola a recompensa apos encerrar o combate.
     dungeon.doorArmed=true;
     assert(dungeon.update(.01f,player) && dungeon.currentRoom().getId()==13);
     assert(dungeon.currentRoom().freePosition(player.getPosition(),14));

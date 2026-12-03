@@ -36,7 +36,7 @@ A partida começa com espada e pistola, atravessa 12 salas manuais e termina ao 
 - Ramificações: `2 → 8`, `3 → 9`, `5 → 10` e `6 → 11`.
 - Sala 1: início e NPC vigia; sala 8: área segura com curandeiro; sala 9: chave da passagem entre 7 e 12; salas 10 e 11: armas e recursos opcionais; sala 12: chefe.
 - Permitir retorno, preservando inimigos derrotados, itens coletados e alterações no cenário.
-- Criar salas de dimensões diferentes com paredes sólidas, caixas destrutíveis, portas, alavancas e armadilhas. Bloquear as passagens da sala enquanto houver inimigos vivos, indicando o bloqueio em vermelho.
+- Criar salas de dimensões diferentes com paredes sólidas, caixas destrutíveis, portas, alavancas e armadilhas. Bloquear as passagens da sala enquanto houver inimigos vivos ou ondas pendentes, inclusive na espera por reforços, indicando o bloqueio em vermelho.
 - Câmera acompanha o jogador com zoom base de 1,0× em 960×640, escalado proporcionalmente ao tamanho da janela e limitado às bordas da sala; não é necessário mostrar a sala inteira. O jogo abre maximizado em janela redimensionável, com HUD e menus proporcionais.
 - Revelar células de 32 unidades num campo de visão de 220° orientado pela mira, com alcance de 460 unidades e percepção próxima de 110 unidades ao redor do jogador. Paredes e caixas bloqueiam a visão. Regiões exploradas ficam sob sombra de alfa 125; regiões desconhecidas sob alfa 205, permitindo perceber fracamente o cenário. Inimigos fora da visão continuam desenhados sob a sombra do cenário.
 - Caminhar sobre uma porta numerada troca de sala. As chegadas ficam fora do gatilho da porta, com intervalo mínimo de 0,3 segundo entre transições; o dash é interrompido ao entrar. A chave não é consumida ao atravessar a porta 7–12.
@@ -136,7 +136,7 @@ Centralizar valores de balanceamento. Manter o build existente e validar com `ma
 
 ## Premissas
 
-O alvo inicial será desktop Linux com teclado e mouse. Os valores numéricos são parâmetros iniciais ajustáveis. Salvamento, multiplayer e áudio ficam fora desta versão.
+O alvo inicial será desktop Linux com teclado e mouse. Os valores numéricos são parâmetros iniciais ajustáveis. O salvamento do progresso e multiplayer ficam fora desta versão; ranking e áudio foram acrescentados na parte 2.
 
 
 # Parte 2 — regras implementadas
@@ -149,5 +149,23 @@ A checklist desta etapa é `TODO-parte-2.md`; a matriz do enunciado está em `do
 - Fúria colore o sprite de roxo e cria uma aura enquanto o bônus está ativo. Escudo e armas preservam seus efeitos visuais.
 - Inimigos comuns vivos destroem consumíveis por contato com linha livre, gerando um aviso de 0,8 s. Armas e chave nunca são destruídas. Coleta do jogador é resolvida antes dessa destruição; itens destruídos não pontuam coleta.
 - O vigia é recrutado ao terminar o diálogo inicial. Usa a própria textura, segue a 220 unidades/s com colisão de 12 e BFS a cada 0,35 s quando necessário; mantém distância de 72. É invulnerável, não bloqueia entidades e causa 8 de dano a cada 0,8 s no inimigo mais próximo a até 180, respeitando paredes. A remoção única de mortos de Combat continua responsável por XP/pontuação/vitória. Acompanha entradas de sala e congela fora do estado Playing; reiniciar desfaz recrutamento.
-- Três etapas identificadas no HUD: entrada (1–3), fortaleza interna/ramificações (4–11), santuário (12). Sala 13 é bônus, sem inimigos ou ondas. Rachadura na parede inferior direita do depósito (10), examinada com E, cria a ligação 10–13 uma vez. Recompensas e descoberta persistem; a passagem é bloqueada por inimigos como as demais. Reiniciar fecha o segredo.
-- Áudio adiado a pedido. Modo Computador/NPC autônomo fora deste escopo, aguardando especificação separada.
+- Três etapas identificadas no HUD: entrada (1–3), fortaleza interna/ramificações (4–11), santuário (12). Sala 13 é bônus, sem inimigos ou ondas. Rachadura na parede inferior direita do depósito (10), examinada com E, cria a ligação 10–13 uma vez. Recompensas e descoberta persistem; a passagem é bloqueada por inimigos e ondas pendentes como as demais. Reiniciar fecha o segredo.
+- Áudio e modo Computador/NPC foram implementados nas continuações descritas abaixo.
+
+
+## Modo autônomo
+
+- Seleção pelo menu, seguida da dificuldade. O estado `autonomous` persiste em reinícios; selecionar partida manual o desliga. Reiniciar recria `AutoPlayer` e zera o roteiro.
+- `AutoPlayer::decide` consulta referências constantes de Dungeon/Player/Combat e devolve `AutoCommand`. Não altera diretamente posição, vida, dano ou itens. Game converte a mira do mundo e usa as mesmas rotinas de entrada da partida manual.
+- Roteiro da masmorra fixa: recrutar vigia, chave da sala 9, armas opcionais, tesouro, cura na sala 8, caminho até chefe. Grafo das conexões corrige retornos ocasionais durante combate; grade BFS e linha livre guiam movimento. Recursos úteis têm prioridade após eliminar o grupo; ondas pendentes são aguardadas.
+- Combate à distância: aproxima quando sem visada/longe e escolhe entre 32 direções de evasão quando perto, penalizando paredes, inimigos, projéteis e espinhos. Usa recarga normal e Vitalidade para sustentar a jornada.
+- Diálogos/atributos avançam a cada 0,7 s sem contar tempo ativo. Nenhuma entrada automática em pausa, inventário ou resultado. Esc pausa, I/Tab permitem inspeção e a pausa oferece assumir controle. O HUD mostra a ação atual.
+- Teste do controlador de produção: vitória e 13 descobertas em Normal/42, Fácil/7 e Difícil/123; pausa, inspeção, controle humano e reset cobertos. Não há promessa de vitória para toda semente ou alteração futura do mapa.
+
+
+## Efeitos sonoros
+
+- 16 Ogg originais CC0 do Kenney, total aproximado de 175 KiB. Packs RPG Audio, Digital Audio e Interface Sounds; fontes, espelho de download e hashes em `resources/audio/`.
+- `Audio` gerencia carregamento único, volumes individuais, reprodução sem sobrepor o mesmo efeito e descarregamento. Chamadas nos pontos de sucesso das ações: armas, recarga, dash, dano, impacto, coleta, cura, portas, mecanismos, subida de nível e transições de interface/resultado. Mudo/volume são processados antes das entradas do agente.
+- Volume base 60%; M alterna mudo e -/+ ajustam de 10% em 10%, preservando configuração nos reinícios. Sem persistência das preferências entre execuções. Pausa interrompe efeitos em andamento; não há trilha contínua.
+- Sem dispositivo ou sem arquivo, a lógica permanece funcional. Testes normais não abrem o dispositivo; os recursos são decodificados e verificados sem janela. Conferência separada com dispositivo real verifica os gatilhos, ações recusadas, mudo e liberação dos sons.

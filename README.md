@@ -36,6 +36,8 @@ O Premake baixa a Raylib quando `build/external/raylib-master` não existe, exig
 | E | Conversar, acionar alavanca ou recolher a arma diferente mais próxima |
 | Tab | Abrir ou fechar a distribuição de atributos |
 | I | Abrir ou fechar equipamento e histórico de coletas |
+| M | Alternar mudo |
+| − / + (ou =) | Diminuir / aumentar volume em 10% |
 | Esc | Pausar ou retomar; avançar diálogo; voltar na ajuda |
 | Setas ou W/S e Enter | Selecionar opções dos menus |
 
@@ -47,7 +49,7 @@ No menu de instruções, Enter e setas alternam as três páginas: controles, it
 
 ## Exploração e combate
 
-O caminho principal é `1 → 2 → 3 → 4 → 5 → 6 → 7 → 12`. As ramificações são `2 → 8`, `3 → 9`, `5 → 10` e `6 → 11`. Caminhe sobre uma porta numerada para atravessar. Todas as passagens da sala ficam bloqueadas enquanto houver inimigos vivos; ficam vermelhas e reabrem ao eliminar o grupo atual. A chave da sala 9 abre o portão entre 7 e 12, nos dois sentidos e sem ser consumida.
+O caminho principal é `1 → 2 → 3 → 4 → 5 → 6 → 7 → 12`. As ramificações são `2 → 8`, `3 → 9`, `5 → 10` e `6 → 11`. Caminhe sobre uma porta numerada para atravessar. Todas as passagens da sala ficam bloqueadas enquanto houver inimigos vivos ou ondas pendentes, inclusive no intervalo entre ondas; ficam vermelhas e reabrem somente após eliminar a última onda. A chave da sala 9 abre o portão entre 7 e 12, nos dois sentidos e sem ser consumida.
 
 O vigia está na entrada segura da sala 1 e acompanha o jogador após concluir o diálogo, contornando obstáculos e ajudando no combate. O curandeiro da sala 8 recupera toda a vida uma vez e abre um atalho persistente até a sala 4. Caixas podem ser destruídas por ataques de jogador e inimigos; alavancas desligam os espinhos associados. Espinhos cinza descansam, amarelos avisam e vermelhos causam dano. Inimigos derrotados, itens, exploração e mecanismos permanecem alterados ao retornar.
 
@@ -96,7 +98,15 @@ O menu **Ranking** mostra todas as partidas concluídas em páginas de oito, ord
 
 As três etapas são a entrada (salas 1–3), a fortaleza interna e suas ramificações (4–11) e o santuário do chefe (12). No depósito, sala 10, examine com **E** a rachadura próxima ao canto inferior direito para revelar a sala bônus 13. Ela contém XP, escudo e cura; os recursos não reaparecem nas revisitas.
 
-Áudio permanece adiado. O modo em que o computador joga sozinho será especificado separadamente.
+Os efeitos de espada, lança, pistola, escopeta, recarga, dash, dano, impacto, coleta, cura, portas, mecanismos, subida de nível, menus e resultado usam 16 sons CC0 do Kenney. Arquivos, origem e licença estão em [resources/audio](resources/audio/README.md). `M` alterna mudo e `-` / `+` ajustam volume, inclusive no modo autônomo e nas telas pausadas. O volume inicial é 60%, com ganhos menores para disparos e impactos. As preferências permanecem ao reiniciar a partida. Sem dispositivo de áudio, o jogo continua normalmente e informa a indisponibilidade na interface.
+
+## Computador joga sozinho
+
+No menu, escolha **Computador joga sozinho**, selecione a dificuldade e confirme. O agente recruta o vigia, explora as salas, combate as ondas, recolhe a chave e recursos, visita o tesouro e o curandeiro, distribui pontos de Vitalidade e enfrenta o chefe. O HUD identifica o modo e a ação atual. Diálogos e atributos avançam automaticamente com intervalos de leitura.
+
+**Esc** pausa. Na pausa, **Assumir controle** mantém a partida e devolve o personagem ao jogador; **Retomar** continua a demonstração. **I** e **Tab** permitem inspecionar a partida. Reiniciar mantém o modo e a dificuldade; vitória/derrota aguardam sua escolha. Para iniciar outra partida manual, use **Entrar na fortaleza** no menu.
+
+`AutoPlayer` decide apenas movimento, mira e comandos; colisões, vida, dano, munição, coleta, XP e vitória continuam nas mesmas rotinas do modo manual. A estratégia conhece o mapa fixo e usa busca em largura para alcançar objetivos e contornar obstáculos; o combate avalia direções de fuga considerando inimigos, tiros e espinhos. O resultado usa o ranking habitual. Há testes de vitória nas três dificuldades, sem garantia de vencer toda combinação aleatória.
 
 ## Verificação e organização
 
@@ -110,7 +120,7 @@ ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize
 
 Os testes verificam regras isoladas, persistência, 100 sementes de surgimentos e uma partida completa por entradas simuladas, seguida de derrota e reinícios. Detalhes em [tests/README.md](tests/README.md). Critérios do enunciado e evidências estão em [docs/VALIDACAO.md](docs/VALIDACAO.md); roteiro e exercícios para a defesa em [docs/DEFESA.md](docs/DEFESA.md).
 
-`Game` coordena os estados; `Player` concentra atributos e estatísticas; `Room` mantém cenário, grade e entidades; `Dungeon` conecta as salas; `Combat` resolve golpes e tiros; `Enemy` diferencia comportamentos por enum. Configurações ficam em `src/Config.h` e `src/Weapon.h`. O plano e o andamento estão em [anotacoes.md](anotacoes.md) e [TODO.md](TODO.md). A nova etapa tem checklist própria em [TODO-parte-2.md](TODO-parte-2.md) e regras em [docs/PARTE-2.md](docs/PARTE-2.md).
+`Game` coordena os estados; `Player` concentra atributos e estatísticas; `Room` mantém cenário, grade e entidades; `Dungeon` conecta as salas; `Combat` resolve golpes e tiros; `Enemy` diferencia comportamentos por enum; `AutoPlayer` decide os comandos do modo autônomo. Configurações ficam em `src/Config.h` e `src/Weapon.h`. O plano e o andamento estão em [anotacoes.md](anotacoes.md) e [TODO.md](TODO.md). A nova etapa tem checklist própria em [TODO-parte-2.md](TODO-parte-2.md) e regras em [docs/PARTE-2.md](docs/PARTE-2.md).
 
 Para preparar um arquivo com fontes, testes, documentos e a dependência Raylib:
 
@@ -124,4 +134,4 @@ O menu traz uma ilustração geométrica da entrada da fortaleza. As quatro arma
 
 Os três inimigos comuns também usam sprites animadas: cavaleiro corrompido (perseguidor), besteiro (atirador) e patrulheiro sombrio. São 90 quadros separados em `resources/enemies/`, com caminhada direcional, ataques, dano e morte. As animações de morte não bloqueiam portas nem duplicam XP. Consulte [resources/enemies/README.md](resources/enemies/README.md) para a organização e o extrator. O chefe usa 48 quadros próprios, incluindo avisos, investida e magia. Os projéteis roxos dos inimigos usam 32 quadros em oito direções; detalhes em [resources/enemies/boss/README.md](resources/enemies/boss/README.md) e [resources/projectiles/README.md](resources/projectiles/README.md).
 
-O template de compilação é [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart), de Jeffery Myers, disponibilizado sob CC0. A licença da Raylib é incluída na dependência. Esta versão salva o ranking, mas não o progresso de partidas. Não inclui multiplayer, geração procedural de salas nem áudio; áudio está adiado na checklist da parte 2.
+O template de compilação é [raylib-quickstart](https://github.com/raylib-extras/raylib-quickstart), de Jeffery Myers, disponibilizado sob CC0. A licença da Raylib é incluída na dependência. Esta versão salva o ranking, mas não o progresso de partidas. Não inclui multiplayer nem geração procedural de salas.

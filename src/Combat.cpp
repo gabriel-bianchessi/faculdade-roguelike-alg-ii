@@ -1,4 +1,5 @@
 #include "Combat.h"
+#include "Audio.h"
 #include "Player.h"
 #include "Room.h"
 #include "raymath.h"
@@ -59,6 +60,7 @@ void Combat::reload()
     Magazine& magazine = currentMagazine();
     if (magazine.reloadRemaining > 0 || magazine.rounds == magazineCapacity(equipped)) return;
     magazine.reloadRemaining = reloadDuration(equipped);
+    Audio::play(SoundEffect::Reload);
 }
 
 WeaponType Combat::replaceWeapon(WeaponType type)
@@ -78,6 +80,10 @@ void Combat::attack(Player& player)
     if (weapon.category == WeaponCategory::Ranged &&
         (currentMagazine().reloadRemaining > 0 || currentMagazine().rounds <= 0)) return;
     cooldown += weapon.interval;
+    const SoundEffect effect = equipped == WeaponType::Sword ? SoundEffect::Sword :
+        equipped == WeaponType::Spear ? SoundEffect::Spear :
+        equipped == WeaponType::Pistol ? SoundEffect::Pistol : SoundEffect::Shotgun;
+    Audio::play(effect);
     if (weapon.category == WeaponCategory::Ranged)
     {
         --currentMagazine().rounds;

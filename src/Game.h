@@ -7,6 +7,7 @@
 #include "Dungeon.h"
 #include "Ranking.h"
 #include "Companion.h"
+#include "AutoPlayer.h"
 
 enum class GameState
 {
@@ -42,6 +43,9 @@ private:
         bool interact = false;
         bool attributes = false;
         bool inventory = false;
+        bool mute = false;
+        bool volumeUp = false;
+        bool volumeDown = false;
         Vector2 mouse = {};
         Vector2 movement = {};
     };
@@ -64,6 +68,9 @@ private:
     Player player;
     Combat combat;
     Companion companion;
+    bool autonomous = false;
+    AutoPlayer autoPlayer;
+    float autoMenuRemaining = 0;
     Camera2D camera = {};
     Texture2D knightTexture = {};
     std::array<Texture2D,4> enemyTextures = {};
@@ -72,6 +79,7 @@ private:
 
     void initialize();
     void readInput();
+    void updateAutonomousInput(float deltaTime);
     void update(float deltaTime);
     void draw() const;
     void shutdown();

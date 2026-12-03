@@ -70,7 +70,7 @@ Testes e inspeção visual dão evidência dos casos descritos, não uma prova d
 
 `DEFESA.md` contém o roteiro e os exercícios, mas cada integrante ainda precisa ensaiar a explicação e realizar as alterações individualmente. `ENTREGA.md` orienta o envio. O pacote local é preparado e pode ser compilado após extração; autoria, postagem e apresentação ao professor dependem da equipe. Essas atividades não estão marcadas como executadas na TODO.
 
-As passagens ficam bloqueadas enquanto houver inimigos vivos na sala, com indicação vermelha nas portas e no HUD. `exploration` verifica retorno, ramificação, atalho e portão do chefe, incluindo reabertura após a morte do grupo mesmo com inimigos mortos ainda na coleção. Inimigos fora do campo de visão são desenhados antes da camada de sombra, permanecendo visíveis com a iluminação do cenário.
+As passagens ficam bloqueadas enquanto houver inimigos vivos ou ondas pendentes na sala, com indicação vermelha nas portas e no HUD. `exploration` verifica retorno, ramificação, atalho e portão do chefe, incluindo bloqueio entre ondas e reabertura após concluir o combate mesmo com inimigos mortos ainda na coleção. Inimigos fora do campo de visão são desenhados antes da camada de sombra, permanecendo visíveis com a iluminação do cenário.
 
 O cavaleiro fornecido em `sprites-knight.png` foi separado em 30 PNGs transparentes e um atlas 4 × 8 em `resources/player/`. `player-animation` valida os arquivos, quatro direções, repouso, golpe de espada, dano, pausa, morte e reinício. A textura, o encaixe da pistola para a esquerda, o golpe espelhado e a tela de derrota foram conferidos em janela. A textura pertence a `Game`, permanece carregada nos reinícios e é liberada no encerramento; os testes lógicos não exigem contexto gráfico. Os recursos e a folha original acompanham o pacote.
 
@@ -105,3 +105,32 @@ Referência e matriz de requisitos: [PARTE-2.md](PARTE-2.md). Áudio adiado a pe
 - Capturas conferidas em 1920×992 e 960×640: menu com ranking, seleção de dificuldade, inventário, ranking, aliado, cor do bônus e sala bônus. Recursos gráficos descarregados no encerramento.
 
 `bash tests/run.sh`, `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize` e `git diff --check` passaram nesta etapa. Sanitizadores verificam acessos inválidos e comportamento indefinido; LeakSanitizer está desativado pelas limitações do executor.
+
+
+## Modo Computador joga sozinho
+
+O requisito técnico de jogo autônomo agora está implementado no produto, além do controlador independente da regressão anterior. Menu, seleção de dificuldade, HUD da ação atual, pausa e clique em **Assumir controle** foram conferidos em janela maximizada. O agente avança os próprios diálogos e atributos com intervalo de leitura.
+
+`autoplay.cpp` roda o agente de produção pelo fluxo de Game e exige vitória com 13 descobertas, chave, aliado, tesouro e evolução. As partidas Normal/42, Fácil/7 e Difícil/123 venceram com aproximadamente 359,9 s / 225 HP, 275,3 s / 190 HP e 389,9 s / 230 HP, respectivamente. O tempo é ativo e exclui telas pausadas. Resultados dependem da semente e não garantem vitória em todos os sorteios.
+
+A estratégia usa referências constantes e devolve comandos, sem modificar diretamente posição, vida, recursos ou dano. O teste também verifica pausa sem avanço, transferência para controle manual, escolha de partida manual e reinício limpo mantendo o modo autônomo. A tela de resultado aguarda confirmação humana.
+
+Nesta rodada, a suíte completa passou tanto com `bash tests/run.sh` quanto com `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize`; `git diff --check` também passou. O pacote foi atualizado com o controlador e seu teste.
+
+
+## Áudio CC0 integrado
+
+- 16 efeitos Ogg dos pacotes RPG Audio, Digital Audio e Interface Sounds do Kenney, preservados sem edição. Origens, espelho de download, licença CC0 e hashes em `resources/audio/`; total de 179.203 bytes de áudio.
+- `audio.cpp` decodifica todos os arquivos sem abrir dispositivo e verifica duração, amostras finitas e presença de sinal. Testa limites de volume, mudo, comandos consumidos uma vez, preservação no reinício e funcionamento dos controles antes do modo autônomo.
+- Conferência separada com janela e dispositivo inicializado: os 16 sons carregam; espada, pistola, recarga, dano, cura, coleta, dash, impacto, nível e resultado iniciam reprodução pelos eventos. Cadência bloqueada, recarga repetida e dano durante invulnerabilidade não iniciam novos efeitos. Mudo interrompe o áudio e impede reprodução; encerramento descarrega os 16 buffers e fecha o dispositivo.
+- HUD de volume/mudo conferido em janela maximizada e mínima; falta de dispositivo não impede a lógica de jogo. A validação técnica verifica sinal e reprodução, sem substituir avaliação subjetiva de mixagem pelo jogador.
+- `bash tests/run.sh`, `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize`, verificação SHA256 dos recursos e `git diff --check` passaram. O pacote inclui os efeitos, documentação e o script opcional de download; jogar não exige internet.
+
+
+## Bloqueio de portas até concluir todas as ondas
+
+Reproduzida a falha com o jogador sobre uma porta após eliminar o grupo inicial: o teste falhou antes da correção porque a transição era aceita durante a espera por reforços. `Room::areDoorsBlocked` agora centraliza inimigos vivos ou ondas pendentes; Dungeon usa essa condição na transição e na cor das portas, e Game no aviso do HUD.
+
+`door-waves.cpp` cobre todas as conexões das salas 2, 3, 4, 7 e 10, incluindo retorno, avanço, ramificações, atalho, segredo e portão do chefe. Mantém o jogador sobre a porta nos intervalos e durante a última onda; só permite atravessar após a última morte. Mortos/animações não prolongam o bloqueio e a chave continua obrigatória. Testes de exploração e mecanismos isolam a persistência com o combate concluído, e o teste de sala inativa não tenta mais sair fisicamente durante ondas pendentes.
+
+Nesta correção, `bash tests/run.sh`, `ASAN_OPTIONS=detect_leaks=0 bash tests/run.sh --sanitize` e `git diff --check` passaram. O agente de produção continua vencendo nas três dificuldades com todas as ondas obrigatórias antes de sair.

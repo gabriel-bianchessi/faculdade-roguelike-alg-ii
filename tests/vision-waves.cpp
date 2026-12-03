@@ -73,20 +73,13 @@ void waves()
     game.input = {}; game.update(10);
     assert(game.state == GameState::Paused && combatRoom.getWaveRemaining() == remaining);
     game.input.escape = true; game.update(0); game.input = {};
-    // O temporizador nao reinicia na saida, nem avanca fora da sala ativa.
-    auto travel = [&](int target)
-    {
-        game.player.enterRoom(game.dungeon.currentRoom().getSpawn());
-        game.dungeon.update(0.31f,game.player);
-        for (const Connection& door : game.dungeon.currentRoom().getConnections())
-            if (door.to == target)
-            {
-                game.player.enterRoom({door.door.x+door.door.width/2,door.door.y+door.door.height/2});
-                assert(game.dungeon.update(0.01f,game.player)); return;
-            }
-        assert(false);
-    };
-    travel(1); game.update(10); travel(2);
+    // Uma sala inativa nao atualiza as ondas. A troca direta isola esse caso;
+    // sair por uma porta durante o intervalo agora deve ser impossivel.
+    game.dungeon.currentIndex = 0;
+    game.player.enterRoom(game.dungeon.currentRoom().getSpawn());
+    game.update(10);
+    game.dungeon.currentIndex = 1;
+    game.player.enterRoom(combatRoom.getSpawn());
     assert(combatRoom.getWaveRemaining() == remaining);
     game.startNewGame();
     assert(game.dungeon.findRoom(2)->getWaveNumber() == 1);

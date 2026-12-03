@@ -94,6 +94,7 @@ int main()
     auto travel = [&](int targetRoom)
     {
         persistent.currentRoom().getEnemies().clear(); // Isola a persistencia dos mecanismos.
+        persistent.currentRoom().configureWaves({}, {});
         visitor.enterRoom(persistent.currentRoom().getSpawn());
         persistent.update(0.31f, visitor);
         for (const Connection& door : persistent.currentRoom().getConnections())

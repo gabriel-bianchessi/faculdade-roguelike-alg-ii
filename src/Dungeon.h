@@ -13,6 +13,7 @@ public:
     Room& currentRoom() { return rooms[currentIndex]; }
     const Room& currentRoom() const { return rooms[currentIndex]; }
     Room* findRoom(int id);
+    const Room* findRoom(int id) const;
     bool update(float deltaTime, Player& player);
     void drawDetails() const;
     bool hasKey() const { return keyCollected; }

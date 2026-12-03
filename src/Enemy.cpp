@@ -1,4 +1,5 @@
 #include "Enemy.h"
+#include "Audio.h"
 
 #include "Player.h"
 #include "Room.h"
@@ -16,6 +17,7 @@ Rectangle Enemy::getBounds() const
 void Enemy::takeDamage(float damage)
 {
     if (!isAlive() || damage <= 0) return;
+    Audio::play(SoundEffect::Impact);
     health = std::max(0.0f, health - damage);
     hitFlash = 0.12f;
     hurtAnimationRemaining = 0.24f;

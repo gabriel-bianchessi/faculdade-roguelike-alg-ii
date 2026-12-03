@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "Audio.h"
 
 #include "Config.h"
 #include "Scenery.h"
@@ -49,6 +50,7 @@ void Game::initialize()
     npcTextures[0] = loadSprite("resources/npcs/watchman/atlas.png");
     npcTextures[1] = loadSprite("resources/npcs/healer/atlas.png");
     Scenery::load();
+    Audio::initialize(appDirectory);
     rankingPath = defaultRankingPath();
     ranking = loadRanking(rankingPath);
     SetExitKey(KEY_NULL);
@@ -69,6 +71,9 @@ void Game::readInput()
     input.interact = IsKeyPressed(KEY_E);
     input.attributes = IsKeyPressed(KEY_TAB);
     input.inventory = IsKeyPressed(KEY_I);
+    input.mute = IsKeyPressed(KEY_M);
+    input.volumeUp = IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD);
+    input.volumeDown = IsKeyPressed(KEY_MINUS) || IsKeyPressed(KEY_KP_SUBTRACT);
     input.mouse = GetMousePosition();
     input.movement = {
         static_cast<float>(IsKeyDown(KEY_D) - IsKeyDown(KEY_A)),
@@ -88,6 +93,10 @@ void Game::changeState(GameState nextState)
             ranking = loadRanking(rankingPath);
         }
     }
+    if (nextState != GameState::Playing) Audio::stopAll();
+    Audio::play(nextState == GameState::Victory ? SoundEffect::Victory :
+        nextState == GameState::Defeat ? SoundEffect::Defeat : SoundEffect::Menu);
+    autoMenuRemaining = 0.7f;
     state = nextState;
     selectedOption = nextState == GameState::DifficultySelection ? static_cast<int>(difficulty) : 0;
     showingInstructions = false;
@@ -103,6 +112,7 @@ void Game::startNewGame()
     player = Player(dungeon.currentRoom().getSpawn());
     combat = Combat();
     companion = Companion();
+    autoPlayer = AutoPlayer();
     camera = dungeon.currentRoom().getCamera(GetScreenWidth(), GetScreenHeight(), player.getPosition());
     changeState(GameState::Playing);
 }
@@ -110,12 +120,13 @@ void Game::startNewGame()
 Rectangle Game::optionBounds(int index) const
 {
     if (state == GameState::Menu && !showingInstructions)
-        return {76,338.0f+index*51,340,44};
+        return {76,328.0f+index*44,340,40};
     return {Config::windowWidth / 2.0f - 170, 290.0f + index * 64, 340, 50};
 }
 
 int Game::readMenuChoice(int optionCount)
 {
+    if (input.up || input.down) Audio::play(SoundEffect::Menu);
     if (input.up) selectedOption = (selectedOption + optionCount - 1) % optionCount;
     if (input.down) selectedOption = (selectedOption + 1) % optionCount;
 
@@ -124,16 +135,23 @@ int Game::readMenuChoice(int optionCount)
         if (input.click && CheckCollisionPointRec(GetScreenToWorld2D(input.mouse,getUiCamera()), optionBounds(i)))
         {
             selectedOption = i;
+            Audio::play(SoundEffect::Menu);
             return i;
         }
     }
+    if (input.confirm) Audio::play(SoundEffect::Menu);
     return input.confirm ? selectedOption : -1;
 }
 
 void Game::update(float deltaTime)
 {
+    if (input.mute) Audio::toggleMuted();
+    if (input.volumeUp || input.volumeDown)
+        Audio::setVolume(Audio::getVolume()+0.1f*(input.volumeUp-input.volumeDown));
+    input.mute = input.volumeUp = input.volumeDown = false;
     if (state != GameState::Menu && state != GameState::DifficultySelection && state != GameState::Ranking)
         camera = dungeon.currentRoom().getCamera(GetScreenWidth(),GetScreenHeight(),player.getPosition());
+    updateAutonomousInput(deltaTime);
     switch (state)
     {
         case GameState::Menu:
@@ -146,8 +164,8 @@ void Game::update(float deltaTime)
                 else if (input.up) helpPage = (helpPage+2)%3;
                 break;
             }
-            const int choice = readMenuChoice(4);
-            if (choice == 0) changeState(GameState::DifficultySelection);
+            const int choice = readMenuChoice(5);
+            if (choice == 0) { autonomous = false; changeState(GameState::DifficultySelection); }
             else if (choice == 1) { showingInstructions = true; helpPage = 0; }
             else if (choice == 2)
             {
@@ -155,7 +173,8 @@ void Game::update(float deltaTime)
                 rankingPage = 0;
                 changeState(GameState::Ranking);
             }
-            else if (choice == 3) exitRequested = true;
+            else if (choice == 3) { autonomous = true; changeState(GameState::DifficultySelection); }
+            else if (choice == 4) exitRequested = true;
             break;
         }
         case GameState::Ranking:
@@ -249,6 +268,7 @@ void Game::update(float deltaTime)
                 if (player.getLevel() > previousLevel)
                 {
                     changeState(GameState::Attributes);
+                    Audio::play(SoundEffect::LevelUp);
                     break;
                 }
                 remaining -= step;
@@ -261,10 +281,11 @@ void Game::update(float deltaTime)
                 changeState(GameState::Playing);
                 break;
             }
-            const int choice = readMenuChoice(3);
+            const int choice = readMenuChoice(autonomous ? 4 : 3);
             if (choice == 0) changeState(GameState::Playing);
             else if (choice == 1) startNewGame();
             else if (choice == 2) changeState(GameState::Menu);
+            else if (choice == 3) { autonomous = false; changeState(GameState::Playing); }
             break;
         }
         case GameState::Inventory:
@@ -286,6 +307,7 @@ void Game::update(float deltaTime)
             dungeon.currentRoom().getNpc().update(deltaTime,true,dialogueLine);
             if (input.interact || input.confirm || input.escape)
             {
+                Audio::play(SoundEffect::Menu);
                 ++dialogueLine;
                 if (dialogueLine >= 3)
                 {
@@ -393,8 +415,8 @@ void Game::drawWorld() const
                  575,62,16,ORANGE);
     if (dungeon.currentRoom().isWaveWaiting())
         drawCentered(TextFormat("Reforcos em %.1f s",dungeon.currentRoom().getWaveRemaining()),110,22,ORANGE);
-    if (dungeon.currentRoom().hasLivingEnemies())
-        DrawText("Portas: elimine os inimigos", 690, 62, 16, RED);
+    if (dungeon.currentRoom().areDoorsBlocked())
+        DrawText("Portas: conclua as ondas", 690, 62, 16, RED);
     else if (dungeon.nearLockedDoor(player.getPosition()))
         DrawText("Trancada: chave na sala 9", 690, 62, 16, GOLD);
     DrawText("WASD: mover | Clique: atacar | Q: arma | R: recarregar | Espaco: dash | E: interagir | I: itens | Tab | Esc", 20,
@@ -449,6 +471,12 @@ void Game::drawStatusPanels() const
     else DrawText("CORPO A CORPO",x+105,y+48,14,Config::muted);
     if (combat.getWeapon().category == WeaponCategory::Melee)
         DrawText("Q: trocar arma",x+105,y+74,12,Config::muted);
+    if (autonomous)
+    {
+        DrawText("COMPUTADOR JOGANDO",292,y+12,18,Config::accent);
+        DrawText(autoPlayer.getAction(),292,y+43,16,Config::text);
+        DrawText("Esc: pausar / assumir controle",292,y+73,14,Config::muted);
+    }
     EndMode2D();
 }
 
@@ -524,8 +552,8 @@ void Game::draw() const
             if (state == GameState::Paused)
             {
                 drawCentered("Pausa", 180, 40, Config::accent);
-                const char* options[] = {"Retomar (Esc)", "Reiniciar partida", "Voltar ao menu"};
-                drawOptions(options, 3);
+                const char* options[] = {"Retomar (Esc)", "Reiniciar partida", "Voltar ao menu", "Assumir controle"};
+                drawOptions(options, autonomous ? 4 : 3);
             }
             else if (state == GameState::Dialogue)
             {
@@ -560,11 +588,17 @@ void Game::draw() const
             EndMode2D();
         }
     }
+    BeginMode2D(getUiCamera());
+    const char* soundLabel = !Audio::isReady() ? "Audio indisponivel" : Audio::isMuted() ?
+        "Som mudo (M / - / +)" : TextFormat("Som %i%% (M / - / +)",static_cast<int>(Audio::getVolume()*100+0.5f));
+    DrawText(soundLabel,730,35,12,Audio::isMuted() ? ORANGE : Config::muted);
+    EndMode2D();
     EndDrawing();
 }
 
 void Game::shutdown()
 {
+    Audio::shutdown();
     Scenery::unload();
     if (IsTextureValid(knightTexture)) UnloadTexture(knightTexture);
     knightTexture = {};
@@ -650,8 +684,8 @@ void Game::drawMainMenu() const
     DrawText("DO GUARDIAO",76,201,32,paper);
     DrawText("Encontre a chave.",78,267,18,dust);
     DrawText("Enfrente o guardiao.",78,291,18,dust);
-    const char* labels[] = {"Entrar na fortaleza","Como jogar","Ranking","Sair"};
-    for (int i=0; i<4; ++i)
+    const char* labels[] = {"Entrar na fortaleza","Como jogar","Ranking","Computador joga sozinho","Sair"};
+    for (int i=0; i<5; ++i)
     {
         const Rectangle area=optionBounds(i);
         const bool selected=i==selectedOption;
@@ -732,4 +766,36 @@ void Game::drawInventory() const
     }
     drawCentered(companion.isActive() ? "Vigia: acompanhando e ajudando no combate" : "Companheiro: converse com o vigia na entrada",510,18,Config::accent);
     drawCentered("I / Enter / Esc: retomar",555,20,GOLD);
+}
+
+void Game::updateAutonomousInput(float deltaTime)
+{
+    if (!autonomous) return;
+    if (state == GameState::Playing)
+    {
+        // A pessoa pode pausar ou inspecionar a partida a qualquer momento.
+        if (input.escape || input.inventory || input.attributes) return;
+        const AutoCommand command = autoPlayer.decide(dungeon,player,combat,companion.isActive());
+        input = {};
+        input.movement = command.movement;
+        input.mouse = GetWorldToScreen2D(command.aim,camera);
+        input.attack = command.attack;
+        input.switchWeapon = command.switchWeapon;
+        input.interact = command.interact;
+        input.reload = command.reload;
+    }
+    else if (state == GameState::Dialogue || state == GameState::Attributes)
+    {
+        input = {};
+        autoMenuRemaining -= deltaTime;
+        if (autoMenuRemaining > 0) return;
+        autoMenuRemaining = 0.7f;
+        if (state == GameState::Dialogue) input.confirm = true;
+        else if (player.getAttributePoints() > 0)
+        {
+            selectedOption = 1; // Vitalidade aumenta a margem para combates longos.
+            input.confirm = true;
+        }
+        else input.attributes = true;
+    }
 }

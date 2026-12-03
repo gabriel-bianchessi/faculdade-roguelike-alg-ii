@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Audio.h"
 
 #include "Room.h"
 #include "raymath.h"
@@ -22,6 +23,7 @@ void Player::update(Vector2 movement, float deltaTime, const Room& room, bool da
     dashCooldown = std::max(0.0f, dashCooldown - deltaTime);
     if (dash && dashCooldown <= 0.0f)
     {
+        Audio::play(SoundEffect::Dash);
         dashRemaining = Config::dashDuration;
         dashCooldown = Config::dashCooldown;
         dashDirection = Vector2LengthSqr(movement) > 0 ? Vector2Normalize(movement) : direction;
@@ -84,6 +86,7 @@ int Player::getAnimationFrame() const
 int Player::heal(int amount)
 {
     const int restored = std::clamp(amount, 0, maxHealth - health);
+    if (restored > 0) Audio::play(SoundEffect::Heal);
     health += restored;
     healing += restored;
     return restored;
@@ -104,6 +107,7 @@ bool Player::isInvulnerable() const
 bool Player::takeDamage(int damage)
 {
     if (health <= 0 || damage <= 0 || isInvulnerable()) return false;
+    Audio::play(SoundEffect::Hurt);
     const int absorbed = std::min(shield, damage);
     shield -= absorbed;
     health = std::max(0, health - (damage - absorbed));
@@ -191,4 +195,12 @@ int Player::getScore(int discoveredRooms, float activeSeconds) const
 {
     return std::max(0, Config::scoreEnemy * defeatedCount + Config::scoreItem * itemsCollected + Config::scoreRoom * discoveredRooms +
         (victorious ? Config::scoreVictory : 0) - static_cast<int>(std::floor(distance / Config::scoreDistanceUnit)) - Config::scoreHealingPenalty * healing - static_cast<int>(std::floor(std::max(0.0f,activeSeconds)/10)));
+}
+
+void Player::recordCollection(int kind)
+{
+    ++itemsCollected;
+    collectionFlash = 0.25f;
+    if (kind >= 0 && kind < static_cast<int>(collectedKinds.size())) collectedKinds[kind] = true;
+    Audio::play(SoundEffect::Pickup);
 }

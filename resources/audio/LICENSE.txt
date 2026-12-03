@@ -1,0 +1,14 @@
+Sound effects by Kenney (https://kenney.nl).
+
+RPG Audio: https://kenney.nl/assets/rpg-audio
+Digital Audio: https://kenney.nl/assets/digital-audio
+Interface Sounds: https://kenney.nl/assets/interface-sounds
+
+These sound packs are released under Creative Commons CC0 1.0 Universal.
+Public domain dedication: https://creativecommons.org/publicdomain/zero/1.0/
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Selected original Ogg files are redistributed unchanged. Playback gain and pitch
+are adjusted by the game at runtime. Attribution is recorded voluntarily.
+The download mirror and individual paths are documented in README.md and
+scripts/fetch-audio.py. SHA256SUMS records the downloaded file contents.

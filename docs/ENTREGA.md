@@ -20,4 +20,4 @@ O `origin` atual aponta para `raylib-extras/raylib-quickstart`, o template origi
 A preparação do pacote pode ser validada localmente. Envio ao professor, autoria dos integrantes e realização da defesa dependem da equipe e não podem ser comprovados por testes automatizados.
 
 
-A parte 2 está documentada em `PARTE-2.md` e `TODO-parte-2.md`. O pacote contém os requisitos implementados; áudio está adiado e o modo Computador/NPC que joga sozinho permanece pendente de especificação. Esses dois pontos devem ser concluídos antes de declarar atendimento integral ao segundo enunciado.
+A parte 2 está documentada em `PARTE-2.md` e `TODO-parte-2.md`. O pacote inclui o modo Computador/NPC que joga sozinho, acessível no menu e documentado em `PARTE-2.md`. Os efeitos sonoros também acompanham o pacote, junto da licença CC0 e das fontes de download em `resources/audio/`. A validação dos critérios está documentada; envio e defesa permanecem a cargo da equipe.

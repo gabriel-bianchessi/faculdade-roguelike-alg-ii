@@ -173,4 +173,4 @@ A continuação do trabalho está em [TODO-parte-2.md](TODO-parte-2.md).
 
 ## Limites desta versão
 
-Desktop Linux, teclado e mouse. Sem multiplayer, salvamento do progresso, geração procedural ou áudio. A parte 2 acrescenta ranking salvo em arquivo. A checklist detalha a implementação; mudanças nas regras devem ser refletidas também em `anotacoes.md`.
+Desktop Linux, teclado e mouse. Sem multiplayer, salvamento do progresso ou geração procedural. A parte 2 acrescenta ranking salvo em arquivo e efeitos sonoros CC0. A checklist detalha a implementação; mudanças nas regras devem ser refletidas também em `anotacoes.md`.

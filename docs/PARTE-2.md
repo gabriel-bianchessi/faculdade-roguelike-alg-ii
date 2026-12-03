@@ -10,7 +10,7 @@ Fonte: `T3 - Roguelike - 2026-part2.pdf`. Checklist executável em [TODO-parte-2
 | Arquivo e ordem da melhor pontuação | Ranking por usuário, ordem decrescente, páginas de oito; desempate por menor tempo |
 | Sete itens diferentes | Kit, escudo, fúria, espada, pistola, lança, escopeta, cristal de XP; chave adicional |
 | Dificuldade muda probabilidades | Quantidades e tipos de inimigos e chances de recursos diferentes por dificuldade |
-| Som | Pendente, adiado pelo usuário |
+| Som | 16 efeitos CC0 do Kenney; mudo e controle de volume |
 | Itens alteram visual do personagem | Armas equipadas, contorno de escudo, cor e aura de fúria |
 | Interface mostra itens obtidos | Duas armas no HUD; I abre histórico de tipos e efeitos atuais |
 | Inimigos pegam ou destroem itens | Consumíveis destruídos por contato, com aviso visual; armas/chave preservadas |
@@ -42,8 +42,28 @@ Uma linha por resultado: `pontuação segundos dificuldade vitória`, com dificu
 
 Concluir o diálogo inicial recruta o vigia. O aliado é invulnerável, não bloqueia o jogador e não coleta nem destrói itens. Ataca um alvo de cada vez com linha livre; mortes entram no mesmo fluxo de XP/pontuação do jogador. Mantém recrutamento entre salas e é restaurado ao iniciar outra partida.
 
-No depósito (sala 10), aproximar-se da rachadura inferior direita mostra E para examinar. A passagem revela o tesouro (13), com cristal de 100 XP, escudo e kit. A descoberta pontua uma vez e os consumíveis não se renovam. Portas continuam bloqueadas durante combate. O segredo é opcional; o chefe continua na sala 12.
+No depósito (sala 10), aproximar-se da rachadura inferior direita mostra E para examinar. A passagem revela o tesouro (13), com cristal de 100 XP, escudo e kit. A descoberta pontua uma vez e os consumíveis não se renovam. Portas continuam bloqueadas até concluir todas as ondas, inclusive nos intervalos sem inimigos vivos. O segredo é opcional; o chefe continua na sala 12.
 
 ## Pendências explícitas
 
-Áudio não implementado nesta etapa, conforme solicitado. O modo Computador/NPC que joga sozinho, avaliado separadamente no PDF, aguarda detalhamento e não está implementado. O companheiro e os controladores de teste não substituem esse requisito. Autoria, envio e defesa individual continuam a cargo da equipe.
+Os critérios de implementação têm correspondência nesta versão. Autoria, envio e defesa individual continuam a cargo da equipe; os testes não substituem a avaliação do professor.
+
+
+## Computador/NPC joga sozinho — critério técnico da parte 2
+
+A opção **Computador joga sozinho** no menu inicia o agente com a dificuldade escolhida. O vigia continua sendo o companheiro; quem controla o jogador é `AutoPlayer`, separado das regras de combate e progressão.
+
+O agente segue um roteiro para a masmorra fixa (chave, arsenal, tesouro, cura e chefe), recalculando a próxima porta pelo grafo de conexões. Dentro da sala, usa linha livre ou BFS na grade e escolhe um ponto acessível perto de alvos encostados em obstáculos. Em combate, mira no inimigo mais próximo e avalia 32 direções de movimento, preferindo distância de segurança e evitando tiros, paredes e espinhos. Coleta recursos úteis e espera ondas pendentes antes de partir. As decisões consultam o estado atual da sala, incluindo inimigos sob a sombra.
+
+`AutoCommand` carrega somente entradas. `Game` as aplica pelo fluxo normal: movimento, ataques e recarga continuam respeitando atributos, cadência, pentes, paredes e invulnerabilidade. O agente usa ataque à distância e recarga; não precisa de dash para a estratégia atual. Pontos são gastos em Vitalidade por entradas do menu. Diálogos e atributos têm intervalo de 0,7 s entre confirmações; esse tempo não entra na duração ativa.
+
+Esc pausa, I/Tab inspecionam e a pausa permite **Assumir controle** sem reiniciar. A vitória/derrota não é confirmada automaticamente. Reinício limpa o controlador e mantém modo/dificuldade. Resultados usam o ranking existente, com o mesmo formato dos resultados manuais.
+
+`tests/autoplay.cpp` exercita o controlador de produção através de `Game::update`, sem um controlador externo fornecer as ações. Três partidas semeadas (Normal 42, Fácil 7, Difícil 123) percorrem 13 salas, recrutam o aliado, evoluem, obtêm chave/tesouro e vencem. Isso demonstra capacidade de conclusão; não prova vitória em todos os sorteios ou taxas de quadros.
+
+
+## Áudio
+
+16 efeitos dos pacotes RPG Audio, Digital Audio e Interface Sounds do Kenney, licenciados CC0, acompanham o projeto. Espada/lança e armas de tiro têm sons distintos; recarga e dano só emitem efeito quando aceitos pelas regras. Coleta, cura efetiva, portas, mecanismos, subida de nível, menus, vitória e derrota também emitem sons.
+
+Volume inicial de 60%, com ganhos individuais para reduzir sons repetitivos. M alterna mudo; -/+ ajustam em passos de 10%, mantendo a configuração durante reinícios. As teclas também funcionam no modo autônomo e em telas pausadas. Entrar em pausa para os efeitos em andamento; a interface pode emitir seu clique. Arquivos ausentes/dispositivo indisponível não impedem jogar. Não há música de fundo. Origem, espelho, mapeamento e licença estão em `resources/audio/README.md`, com hashes e script de download.

@@ -118,6 +118,8 @@ endif
 GENERATED :=
 OBJECTS :=
 
+GENERATED += $(OBJDIR)/Audio.o
+GENERATED += $(OBJDIR)/AutoPlayer.o
 GENERATED += $(OBJDIR)/Combat.o
 GENERATED += $(OBJDIR)/Companion.o
 GENERATED += $(OBJDIR)/Dungeon.o
@@ -129,6 +131,8 @@ GENERATED += $(OBJDIR)/Ranking.o
 GENERATED += $(OBJDIR)/Room.o
 GENERATED += $(OBJDIR)/WeaponVisual.o
 GENERATED += $(OBJDIR)/main.o
+OBJECTS += $(OBJDIR)/Audio.o
+OBJECTS += $(OBJDIR)/AutoPlayer.o
 OBJECTS += $(OBJDIR)/Combat.o
 OBJECTS += $(OBJDIR)/Companion.o
 OBJECTS += $(OBJDIR)/Dungeon.o
@@ -203,6 +207,12 @@ endif
 # File Rules
 # #############################################
 
+$(OBJDIR)/Audio.o: src/Audio.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/AutoPlayer.o: src/AutoPlayer.cpp
+	@echo "$(notdir $<)"
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/Combat.o: src/Combat.cpp
 	@echo "$(notdir $<)"
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"

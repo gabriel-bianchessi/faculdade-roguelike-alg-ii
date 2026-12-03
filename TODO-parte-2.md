@@ -1,7 +1,7 @@
 # Parte 2 — checklist de implementação
 
 Base: `T3 - Roguelike - 2026-part2.pdf`. Marcar somente após implementar e verificar.
-O modo Computador/NPC que joga sozinho será detalhado separadamente.
+O modo Computador/NPC foi acrescentado na etapa 9. O áudio da etapa 8 também foi integrado.
 
 ## 1. Dificuldades e probabilidades
 
@@ -42,10 +42,20 @@ O modo Computador/NPC que joga sozinho será detalhado separadamente.
 - [x] Testes de regressão e dos requisitos novos; conferência visual.
 - [x] Atualizar regras, controles, entrega e evidências da parte 2.
 
-## 8. Áudio — adiado a pedido
+## 8. Áudio
 
-- [ ] Efeitos de ataque, dano, coleta, interação e encerramento; controle de volume.
+- [x] Efeitos de ataque, dano, coleta, interação e encerramento; controle de volume.
 
-## Fora deste escopo
+## 9. Computador joga sozinho
 
-- [ ] Detalhar separadamente o modo Computador/NPC capaz de jogar e vencer sozinho.
+- [x] Opção no menu, com seleção de dificuldade e indicação durante a partida.
+- [x] Controlador de entradas separado das regras do jogo, sem alterar vida, dano ou posições diretamente.
+- [x] Navegar, lutar, coletar a chave/recursos, recrutar o vigia, visitar o tesouro e curandeiro e vencer o chefe.
+- [x] Avançar diálogos e distribuir atributos automaticamente, com pausa para leitura.
+- [x] Permitir pausa, inspeção de itens, reinício e transferência para controle humano.
+- [x] Verificar partidas vitoriosas nas três dificuldades e regressões do modo manual.
+
+## 10. Portas até o fim das ondas
+
+- [x] Unificar bloqueio da transição, cor das portas e HUD para inimigos vivos ou ondas pendentes.
+- [x] Verificar bloqueio entre ondas, última onda viva, liberação final e exigência da chave.

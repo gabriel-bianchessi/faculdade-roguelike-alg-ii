@@ -21,8 +21,9 @@ Connection connectionTo(const Room& room, int id)
 
 bool travel(Dungeon& dungeon, Player& player, int id)
 {
-    // Este teste isola exploracao; encerra o combate da sala antes de sair.
+    // Este teste isola exploracao; encerra inimigos e ondas antes de sair.
     for (Enemy& enemy : dungeon.currentRoom().getEnemies()) enemy.takeDamage(10000);
+    dungeon.currentRoom().configureWaves({}, {});
     player.enterRoom(dungeon.currentRoom().getSpawn());
     dungeon.update(0.31f, player); // Sai do gatilho anterior e aguarda a recarga.
     const Connection connection = connectionTo(dungeon.currentRoom(), id);
@@ -73,7 +74,7 @@ void accessible(const Room& room, Vector2 start, Vector2 end)
 int main()
 {
     // Todas as passagens, inclusive retorno, ramificacao, atalho e portao do chefe,
-    // ficam bloqueadas por inimigos vivos e reabrem mesmo com mortos na colecao.
+    // ficam bloqueadas por inimigos/ondas e reabrem mesmo com mortos na colecao.
     for (int source : {3, 4, 7})
         for (int doorIndex = 0; doorIndex < (source == 7 ? 2 : 3); ++doorIndex)
         {
@@ -91,6 +92,8 @@ int main()
             assert(locked.currentRoom().getId() == source);
             for (Enemy& enemy : room.getEnemies()) enemy.takeDamage(10000);
             assert(!room.hasLivingEnemies());
+            assert(!locked.update(0.01f, visitor)); // Ondas pendentes continuam bloqueando.
+            room.configureWaves({}, {});
             assert(locked.update(0.01f, visitor));
             assert(locked.currentRoom().getId() == door.to);
         }

@@ -1,4 +1,5 @@
 #include "Room.h"
+#include "Audio.h"
 #include "Player.h"
 #include "Geometry.h"
 #include "Scenery.h"
@@ -227,6 +228,7 @@ bool Room::interactLever(Vector2 position)
     {
         if (Vector2Distance(position, lever.position) > Config::interactionRadius) continue;
         lever.activated = true;
+        Audio::play(SoundEffect::Interact);
         for (Spikes& trap : spikes)
             if (trap.group == lever.group) trap.disabled = true;
         return true;
@@ -486,6 +488,7 @@ void Room::updateItemDestruction(float deltaTime)
                 Vector2Distance(enemy.getPosition(),item.position) <= Config::enemyHalfSize+Config::itemRadius &&
                 lineClear(enemy.getPosition(),item.position))
             {
+                Audio::play(SoundEffect::Impact);
                 destroyedItems.push_back({item.position,0.8f});
                 return true;
             }

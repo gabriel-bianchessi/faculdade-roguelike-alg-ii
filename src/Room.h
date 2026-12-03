@@ -88,6 +88,7 @@ public:
     const std::vector<Box>& getBoxes() const { return boxes; }
     void rebuildNavigation();
     std::vector<Spikes>& getSpikes() { return spikes; }
+    const std::vector<Spikes>& getSpikes() const { return spikes; }
     std::vector<Lever>& getLevers() { return levers; }
     Npc& getNpc() { return npc; }
     const Npc& getNpc() const { return npc; }
@@ -109,6 +110,7 @@ public:
     int getWaveCount() const { return waves.empty() ? 0 : static_cast<int>(waves.size())+1; }
     bool hasPendingWaves() const { return nextWave < waves.size(); }
     bool hasLivingEnemies() const;
+    bool areDoorsBlocked() const { return hasLivingEnemies() || hasPendingWaves(); }
     bool isWaveWaiting() const;
     float getWaveRemaining() const { return waveRemaining; }
     bool discover();
