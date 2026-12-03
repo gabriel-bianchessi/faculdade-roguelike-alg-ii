@@ -19,6 +19,7 @@ namespace
 }
 
 std::array<Sound,Audio::count> Audio::sounds{};
+std::array<std::array<Sound,3>,4> Audio::attackAliases{};
 bool Audio::ready = false;
 bool Audio::ownsDevice = false;
 bool Audio::muted = false;
@@ -42,7 +43,16 @@ void Audio::initialize(const std::string& appDirectory)
                 sounds[i] = LoadSound(path.c_str());
                 break;
             }
-        if (IsSoundValid(sounds[i])) SetSoundPitch(sounds[i],files[i].pitch);
+        if (IsSoundValid(sounds[i]))
+        {
+            SetSoundPitch(sounds[i],files[i].pitch);
+            if (i < attackAliases.size())
+                for (Sound& alias : attackAliases[i])
+                {
+                    alias = LoadSoundAlias(sounds[i]);
+                    if (IsSoundValid(alias)) SetSoundPitch(alias,files[i].pitch);
+                }
+        }
         else TraceLog(LOG_WARNING,"Efeito sonoro nao carregado: %s",resource.c_str());
     }
     applyVolume();
@@ -53,8 +63,21 @@ void Audio::play(SoundEffect effect)
     if (!ready || muted || volume <= 0) return;
     const auto index = static_cast<std::size_t>(effect);
     if (index >= count || !IsSoundValid(sounds[index])) return;
-    // Impactos simultaneos nao empilham o mesmo efeito nem reiniciam seu inicio.
-    if (IsSoundPlaying(sounds[index])) return;
+    if (IsSoundPlaying(sounds[index]))
+    {
+        // Cada ataque aceito tem som, mesmo enquanto a cauda do anterior toca.
+        if (index < attackAliases.size())
+        {
+            for (Sound alias : attackAliases[index])
+                if (IsSoundValid(alias) && !IsSoundPlaying(alias))
+                {
+                    PlaySound(alias);
+                    return;
+                }
+            // Se todas as vozes estiverem ocupadas, reinicia a principal.
+        }
+        else return; // Mantem a deduplicacao de impactos e outros efeitos.
+    }
     PlaySound(sounds[index]);
 }
 
@@ -62,6 +85,8 @@ void Audio::stopAll()
 {
     if (!ready) return;
     for (Sound sound : sounds) if (IsSoundValid(sound)) StopSound(sound);
+    for (const auto& aliases : attackAliases)
+        for (Sound alias : aliases) if (IsSoundValid(alias)) StopSound(alias);
 }
 
 void Audio::applyVolume()
@@ -69,6 +94,9 @@ void Audio::applyVolume()
     if (!ready) return;
     for (std::size_t i=0; i<count; ++i)
         if (IsSoundValid(sounds[i])) SetSoundVolume(sounds[i],muted ? 0 : volume*files[i].gain);
+    for (std::size_t i=0; i<attackAliases.size(); ++i)
+        for (Sound alias : attackAliases[i])
+            if (IsSoundValid(alias)) SetSoundVolume(alias,muted ? 0 : volume*files[i].gain);
 }
 
 void Audio::setVolume(float value)
@@ -87,11 +115,20 @@ void Audio::toggleMuted()
 void Audio::shutdown()
 {
     if (ready)
+    {
+        // Os aliases compartilham amostras; devem ser liberados antes dos originais.
+        for (auto& aliases : attackAliases)
+            for (Sound& alias : aliases)
+            {
+                if (IsSoundValid(alias)) UnloadSoundAlias(alias);
+                alias = {};
+            }
         for (Sound& sound : sounds)
         {
             if (IsSoundValid(sound)) UnloadSound(sound);
             sound = {};
         }
+    }
     if (ownsDevice) CloseAudioDevice();
     ready = false;
     ownsDevice = false;

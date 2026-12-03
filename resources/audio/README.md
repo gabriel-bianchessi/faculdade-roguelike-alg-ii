@@ -27,7 +27,7 @@ Os 16 Ogg Vorbis foram obtidos pelo espelho público [CC0 Sounds](https://cc0-so
 | Derrota | interface/error_004.ogg |
 | Menus/diálogo | interface/click_001.ogg |
 
-`M` alterna mudo; `-` e `+`/`=` ajustam em passos de 10%, inclusive nas telas pausadas e no modo autônomo. Volume inicial de 60%; volume/mudo persistem em reinícios da partida, mas não entre execuções. Ganhos individuais mantêm tiros/impactos mais baixos. Um mesmo efeito não se sobrepõe a si próprio. Não há música de fundo nesta seleção.
+`M` alterna mudo; `-` e `+`/`=` ajustam em passos de 10%, inclusive nas telas pausadas e no modo autônomo. Volume inicial de 60%; volume/mudo persistem em reinícios da partida, mas não entre execuções. Ganhos individuais mantêm tiros/impactos mais baixos. Cada arma tem quatro vozes compartilhando as mesmas amostras: ataques aceitos podem soar enquanto o anterior ainda toca. Se todas estiverem ocupadas, a voz principal reinicia. Os demais efeitos evitam sobreposição do mesmo som. Não há música de fundo nesta seleção.
 
 O áudio é inicializado uma vez, permanece carregado nos reinícios e é descarregado no encerramento. Se não houver dispositivo ou algum arquivo estiver ausente, a partida continua; o HUD informa indisponibilidade do dispositivo. Pausas param os efeitos em andamento e podem emitir apenas o clique de interface. Testes lógicos não abrem o dispositivo.
 

@@ -23,6 +23,8 @@ public:
 private:
     static constexpr std::size_t count = static_cast<std::size_t>(SoundEffect::Count);
     static std::array<Sound,count> sounds;
+    // As quatro armas podem tocar ate quatro ataques sobrepostos por efeito.
+    static std::array<std::array<Sound,3>,4> attackAliases;
     static bool ready;
     static bool ownsDevice;
     static bool muted;
